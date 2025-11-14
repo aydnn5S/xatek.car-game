@@ -1,0 +1,145 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Car Game</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: white;
+      text-align: center;
+    }
+    canvas {
+      background: #222;
+      display: none;
+      margin: 20px auto;
+      border: 3px solid #fff;
+      border-radius: 10px;
+    }
+    #menu {
+      margin-top: 100px;
+    }
+    .btn {
+      padding: 15px 25px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: #28a745;
+      color: white;
+      font-size: 18px;
+      margin: 10px;
+    }
+    .section {
+      background: #1c1c1c;
+      padding: 20px;
+      margin: 20px auto;
+      width: 90%;
+      max-width: 600px;
+      border-radius: 10px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 5px 0;
+      border-radius: 5px;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>Mini Car Game</h1>  <div id="menu">
+    <h2>Start Game</h2>
+    <button class="btn" onclick="startGame()">Play</button>
+  </div>  <h2 id="scoreDisplay" style="display:none;">Score: 0</h2><canvas id="gameCanvas" width="300" height="500"></canvas>
+
+<audio id="crashSound" src="https://cdn.pixabay.com/download/audio/2021/08/04/audio_89e753db20.mp3?filename=explosion-6081.mp3"></audio>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const crashSound = document.getElementById('crashSound');
+
+    let car, obstacles, speed, score, gameOver;
+
+    function resetGame() {
+      car = { x: 130, y: 420, width: 40, height: 70 };
+      obstacles = [];
+      speed = 3;
+      score = 0;
+      gameOver = false;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' && car.x > 10) car.x -= 20;
+      if (e.key === 'ArrowRight' && car.x < 250) car.x += 20;
+    });
+
+    canvas.addEventListener('touchstart', (e) => {
+      const touchX = e.touches[0].clientX - canvas.getBoundingClientRect().left;
+      if (touchX < canvas.width / 2 && car.x > 10) car.x -= 20;
+      if (touchX > canvas.width / 2 && car.x < 250) car.x += 20;
+    });
+
+    function spawnObstacle() {
+      const x = Math.random() * 250;
+      obstacles.push({ x, y: -40, width: 40, height: 40 });
+    }
+
+    function startGame() {
+      document.getElementById('menu').style.display = 'none';
+      canvas.style.display = 'block';
+      document.getElementById('scoreDisplay').style.display = 'block';
+
+      resetGame();
+      setInterval(spawnObstacle, 1000);
+      update();
+    }
+
+    function update() {
+      if (gameOver) return;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = 'cyan';
+      ctx.fillRect(car.x, car.y, car.width, car.height);
+
+      ctx.fillStyle = 'red';
+      obstacles.forEach((o, index) => {
+        o.y += speed;
+        ctx.fillRect(o.x, o.y, o.width, o.height);
+
+        if (car.x < o.x + o.width && car.x + car.width > o.x && car.y < o.y + o.height && car.y + car.height > o.y) {
+          crashSound.play();
+          gameOver = true;
+          alert('Game Over! Your score: ' + score);
+          location.reload();
+        }
+
+        if (o.y > 500) {
+          obstacles.splice(index, 1);
+          score++;
+          document.getElementById('scoreDisplay').textContent = 'Score: ' + score;
+          speed += 0.1;
+        }
+      });
+
+      requestAnimationFrame(update);
+    }
+  </script>  <div class="section">
+    <h2>Feedback</h2>
+    <form action="https://formsubmit.co/aydinhossain42@gmail.com" method="POST">
+      <input type="text" name="name" placeholder="Your Name" required>
+      <textarea name="feedback" placeholder="Your Feedback" rows="4" required></textarea>
+      <button type="submit" class="btn">Submit Feedback</button>
+    </form>
+  </div>  <div class="section">
+    <h2>Contact</h2>
+    <form action="https://formsubmit.co/aydinhossain42@gmail.com" method="POST">
+      <input type="email" name="email" placeholder="Your Email" required>
+      <textarea name="message" placeholder="Your Message" rows="4" required></textarea>
+      <button type="submit" class="btn">Send Message</button>
+    </form>
+  </div></body>
+</html>
